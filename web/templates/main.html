@@ -1,0 +1,1249 @@
+<!-- <!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AI Damage Detection - Автоэксперт</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Декоративные круги */
+    body::before {
+      content: "";
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, rgba(99,102,241,0) 70%);
+      top: -10%;
+      right: -5%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.05) 0%, rgba(236,72,153,0) 70%);
+      bottom: -10%;
+      left: -5%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Навигация */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+      padding: 1rem 2rem;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo i {
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+      color: #6366f1;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      color: #6366f1;
+    }
+
+    /* Основной контент */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 2rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero секция */
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem 4rem;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e1f2c, #4f46e5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #475569;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #6366f1;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* Карточка загрузки */
+    .upload-card {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    .upload-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .upload-header {
+      background: linear-gradient(135deg, #1e1f2c 0%, #2a2b3e 100%);
+      padding: 1.5rem;
+      text-align: center;
+      color: white;
+    }
+
+    .upload-header i {
+      font-size: 2.5rem;
+      color: #a5b4fc;
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-header h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .upload-header p {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .upload-body {
+      padding: 2rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+
+    .dropzone:hover {
+      border-color: #6366f1;
+      background: #f1f5f9;
+    }
+
+    .dropzone i {
+      font-size: 3rem;
+      color: #6366f1;
+      margin-bottom: 1rem;
+    }
+
+    .dropzone p {
+      color: #475569;
+      margin-bottom: 0.5rem;
+    }
+
+    .dropzone small {
+      color: #94a3b8;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-container {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .upload-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 1rem;
+    }
+
+    .upload-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .upload-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Результаты */
+    .results-card {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .results-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .damage-item {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .damage-type {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .damage-severity {
+      padding: 0.25rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .severity-low { background: #dcfce7; color: #166534; }
+    .severity-medium { background: #fef9c3; color: #854d0e; }
+    .severity-high { background: #fee2e2; color: #991b1b; }
+
+    .confidence {
+      color: #6366f1;
+      font-weight: 600;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      display: none;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Футер */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 3rem;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .hero h1 {
+        font-size: 2rem;
+      }
+      
+      .hero p {
+        font-size: 1rem;
+      }
+      
+      .hero-stats {
+        gap: 1.5rem;
+      }
+      
+      .container {
+        padding-top: 8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">
+      <i class="fas fa-car-crash"></i>
+      <span>AutoExpert AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="/"><i class="fas fa-home"></i> Главное</a>
+      <a href="/info"><i class="fas fa-info-circle"></i> Информация</a>
+      <a href="/feedback"><i class="fas fa-comment-dots"></i> Обратная связь</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <h1>AI Damage Detection</h1>
+    <p>Искусственный интеллект для диагностики повреждений автомобиля</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-number">97%</div>
+        <div class="stat-label">Точность</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">7</div>
+        <div class="stat-label">Типов повреждений</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Секунды на анализ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-card">
+    <div class="upload-header">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <h2>Загрузите фото</h2>
+      <p>Поддерживаются форматы: JPG, PNG, JPEG</p>
+    </div>
+    <div class="upload-body">
+      <div class="dropzone" id="dropzone">
+        <i class="fas fa-image"></i>
+        <p>Нажмите или перетащите фото сюда</p>
+        <small>Максимальный размер: 16 МБ</small>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg">
+      </div>
+      
+      <div class="preview-container" id="previewContainer">
+        <img class="preview-img" id="previewImg">
+      </div>
+      
+      <button class="upload-btn" id="uploadBtn" disabled>
+        <i class="fas fa-microchip"></i>
+        Запустить анализ
+      </button>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Анализ изображения...</p>
+  </div>
+
+  <div class="results-card" id="resultsCard">
+    <div class="results-title">
+      <i class="fas fa-clipboard-list"></i>
+      Результаты анализа
+    </div>
+    <div id="resultsList"></div>
+  </div>
+
+  <div class="footer">
+    <p>© 2026 AutoExpert AI. Система обнаружения повреждений на основе нейросетей.</p>
+  </div>
+</div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const previewContainer = document.getElementById('previewContainer');
+  const previewImg = document.getElementById('previewImg');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const loading = document.getElementById('loading');
+  const resultsCard = document.getElementById('resultsCard');
+  const resultsList = document.getElementById('resultsList');
+
+  let selectedFile = null;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = '#6366f1';
+    dropzone.style.background = '#f1f5f9';
+  });
+  
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = '#cbd5e1';
+    dropzone.style.background = '#f8fafc';
+  });
+  
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = '#cbd5e1';
+    dropzone.style.background = '#f8fafc';
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFile(files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    if (!file.type.match('image.*')) {
+      alert('Пожалуйста, выберите изображение');
+      return;
+    }
+    
+    selectedFile = file;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      previewContainer.style.display = 'block';
+      uploadBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  uploadBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    
+    uploadBtn.disabled = true;
+    loading.style.display = 'block';
+    resultsCard.style.display = 'none';
+    
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+    
+    try {
+      const response = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        checkStatus(data.task_id);
+      } else {
+        throw new Error(data.error || 'Ошибка загрузки');
+      }
+    } catch (error) {
+      loading.style.display = 'none';
+      alert('Ошибка: ' + error.message);
+      uploadBtn.disabled = false;
+    }
+  });
+
+  async function checkStatus(taskId) {
+    const response = await fetch(`/status/${taskId}`);
+    const data = await response.json();
+    
+    if (data.status === 'pending') {
+      setTimeout(() => checkStatus(taskId), 1000);
+    } else if (data.status === 'completed') {
+      loading.style.display = 'none';
+      displayResults(data.result);
+      uploadBtn.disabled = false;
+    } else if (data.status === 'failed') {
+      loading.style.display = 'none';
+      alert('Ошибка анализа: ' + (data.error || 'Неизвестная ошибка'));
+      uploadBtn.disabled = false;
+    }
+  }
+
+  function displayResults(results) {
+    resultsList.innerHTML = '';
+    
+    if (results.damages && results.damages.length > 0) {
+      results.damages.forEach(damage => {
+        const item = document.createElement('div');
+        item.className = 'damage-item';
+        
+        let severityClass = '';
+        let severityText = '';
+        
+        switch (damage.severity) {
+          case 'низкая':
+            severityClass = 'severity-low';
+            severityText = 'Низкая';
+            break;
+          case 'средняя':
+            severityClass = 'severity-medium';
+            severityText = 'Средняя';
+            break;
+          case 'высокая':
+            severityClass = 'severity-high';
+            severityText = 'Высокая';
+            break;
+          default:
+            severityClass = 'severity-medium';
+            severityText = damage.severity;
+        }
+        
+        item.innerHTML = `
+          <div class="damage-type">
+            <i class="fas fa-exclamation-triangle" style="color: #6366f1; margin-right: 0.5rem;"></i>
+            ${damage.type}
+          </div>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <span class="damage-severity ${severityClass}">${severityText}</span>
+            <span class="confidence">${(damage.confidence * 100).toFixed(0)}%</span>
+          </div>
+        `;
+        resultsList.appendChild(item);
+      });
+    } else {
+      resultsList.innerHTML = `
+        <div style="text-align: center; padding: 2rem; color: #64748b;">
+          <i class="fas fa-check-circle" style="font-size: 3rem; color: #22c55e; margin-bottom: 1rem;"></i>
+          <p>Повреждений не обнаружено</p>
+        </div>
+      `;
+    }
+    
+    resultsCard.style.display = 'block';
+  }
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Damage Detection - Автоэксперт</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, rgba(99,102,241,0) 70%);
+      top: -10%;
+      right: -5%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.05) 0%, rgba(236,72,153,0) 70%);
+      bottom: -10%;
+      left: -5%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+      padding: 1rem 2rem;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo i {
+      background: none;
+      color: #6366f1;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      color: #6366f1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 2rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e1f2c, #4f46e5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: #475569;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .upload-card {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .upload-header {
+      background: linear-gradient(135deg, #1e1f2c 0%, #2a2b3e 100%);
+      padding: 1.5rem;
+      text-align: center;
+      color: white;
+    }
+
+    .upload-header i {
+      font-size: 2.5rem;
+      color: #a5b4fc;
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-header h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .upload-body {
+      padding: 2rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+
+    .dropzone:hover {
+      border-color: #6366f1;
+      background: #f1f5f9;
+    }
+
+    .dropzone i {
+      font-size: 3rem;
+      color: #6366f1;
+      margin-bottom: 1rem;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-container {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 1rem;
+    }
+
+    .upload-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .upload-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .upload-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      display: none;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .results-card {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .results-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .damage-item {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .damage-type {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .damage-severity {
+      padding: 0.25rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .severity-low { background: #dcfce7; color: #166534; }
+    .severity-medium { background: #fef9c3; color: #854d0e; }
+    .severity-high { background: #fee2e2; color: #991b1b; }
+
+    .confidence {
+      color: #6366f1;
+      font-weight: 600;
+    }
+
+    .result-image {
+      max-width: 100%;
+      border-radius: 1rem;
+      margin-top: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .btn-report {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      transition: 0.2s;
+    }
+
+    .btn-report:hover {
+      background: #e2e8f0;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">
+      <i class="fas fa-car-crash"></i>
+      <span>AutoExpert AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="/"><i class="fas fa-home"></i> Главное</a>
+      <a href="/info"><i class="fas fa-info-circle"></i> Информация</a>
+      <a href="/feedback"><i class="fas fa-comment-dots"></i> Обратная связь</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <h1>AI Damage Detection</h1>
+    <p>Загрузите фото автомобиля для автоматического обнаружения повреждений</p>
+  </div>
+
+  <div class="upload-card">
+    <div class="upload-header">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <h2>Загрузите фото</h2>
+      <p>Поддерживаются: JPG, PNG, JPEG</p>
+    </div>
+    <div class="upload-body">
+      <div class="dropzone" id="dropzone">
+        <i class="fas fa-image"></i>
+        <p>Нажмите или перетащите фото сюда</p>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg">
+      </div>
+      
+      <div class="preview-container" id="previewContainer" style="display: none;">
+        <img class="preview-img" id="previewImg">
+      </div>
+      
+      <button class="upload-btn" id="uploadBtn" disabled>
+        <i class="fas fa-microchip"></i>
+        Запустить анализ
+      </button>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Анализ изображения...</p>
+  </div>
+
+  <div class="results-card" id="resultsCard">
+    <div class="results-title">
+      <i class="fas fa-clipboard-list"></i>
+      Результаты анализа
+    </div>
+    <div id="resultsList"></div>
+  </div>
+
+  <div class="footer">
+    <p>© 2026 AutoExpert AI. Система обнаружения повреждений на основе нейросетей.</p>
+  </div>
+</div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const previewContainer = document.getElementById('previewContainer');
+  const previewImg = document.getElementById('previewImg');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const loading = document.getElementById('loading');
+  const resultsCard = document.getElementById('resultsCard');
+  const resultsList = document.getElementById('resultsList');
+
+  let selectedFile = null;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = '#6366f1';
+    dropzone.style.background = '#f1f5f9';
+  });
+  
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = '#cbd5e1';
+    dropzone.style.background = '#f8fafc';
+  });
+  
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = '#cbd5e1';
+    dropzone.style.background = '#f8fafc';
+    const files = e.dataTransfer.files;
+    if (files.length > 0) handleFile(files[0]);
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.type.match('image.*')) {
+      alert('Пожалуйста, выберите изображение');
+      return;
+    }
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      previewContainer.style.display = 'block';
+      uploadBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  uploadBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    
+    uploadBtn.disabled = true;
+    loading.style.display = 'block';
+    resultsCard.style.display = 'none';
+    
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+    
+    try {
+      const response = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok && data.success) {
+        displayResults(data);
+      } else {
+        alert('Ошибка: ' + (data.error || 'Неизвестная ошибка'));
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Ошибка связи с сервером. Убедитесь, что сервер запущен.');
+    } finally {
+      loading.style.display = 'none';
+      uploadBtn.disabled = false;
+    }
+  });
+
+  function displayResults(data) {
+    resultsList.innerHTML = '';
+    
+    if (data.damages && data.damages.length > 0) {
+        data.damages.forEach(damage => {
+            const item = document.createElement('div');
+            item.className = 'damage-item';
+            
+            let severityClass = '';
+            let severityText = '';
+            
+            // Исправлено: понятные названия степени тяжести
+            switch (damage.severity) {
+                case 'низкая':
+                    severityClass = 'severity-low';
+                    severityText = 'Низкая (незначительное повреждение)';
+                    break;
+                case 'средняя':
+                    severityClass = 'severity-medium';
+                    severityText = 'Средняя (требует внимания)';
+                    break;
+                case 'высокая':
+                    severityClass = 'severity-high';
+                    severityText = 'Высокая (критическое повреждение)';
+                    break;
+                default:
+                    severityClass = 'severity-medium';
+                    severityText = damage.severity;
+            }
+            
+            item.innerHTML = `
+                <div class="damage-type">
+                    <i class="fas fa-exclamation-triangle" style="color: #6366f1; margin-right: 0.5rem;"></i>
+                    ${damage.type}
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span class="damage-severity ${severityClass}" title="${severityText}">${severityText}</span>
+                    <span class="confidence">${(damage.confidence * 100).toFixed(0)}%</span>
+                </div>
+            `;
+            resultsList.appendChild(item);
+        });
+    } else {
+        resultsList.innerHTML = `
+            <div style="text-align: center; padding: 2rem; color: #64748b;">
+                <i class="fas fa-check-circle" style="font-size: 3rem; color: #22c55e; margin-bottom: 1rem;"></i>
+                <p>Повреждений не обнаружено</p>
+            </div>
+        `;
+    }
+    
+    // ========== ПОКАЗЫВАЕМ ОБРАБОТАННОЕ ФОТО (base64) ==========
+    if (data.image_base64) {
+        const imgSection = document.createElement('div');
+        imgSection.style.marginTop = '1.5rem';
+        imgSection.style.borderTop = '1px solid #e2e8f0';
+        imgSection.style.paddingTop = '1.5rem';
+        
+        const imgTitle = document.createElement('div');
+        imgTitle.style.fontWeight = '600';
+        imgTitle.style.marginBottom = '0.75rem';
+        imgTitle.innerHTML = '<i class="fas fa-image"></i> Фото с отмеченными повреждениями:';
+        imgSection.appendChild(imgTitle);
+        
+        const img = document.createElement('img');
+        img.src = `data:image/png;base64,${data.image_base64}`;
+        img.style.maxWidth = '100%';
+        img.style.borderRadius = '1rem';
+        img.style.border = '1px solid #e2e8f0';
+        imgSection.appendChild(img);
+        
+        resultsList.appendChild(imgSection);
+    }
+    
+    // ========== ПОКАЗЫВАЕМ ТЕКСТОВЫЙ ОТЧЕТ ==========
+    if (data.report_text) {
+        const reportSection = document.createElement('div');
+        reportSection.style.marginTop = '1.5rem';
+        reportSection.style.borderTop = '1px solid #e2e8f0';
+        reportSection.style.paddingTop = '1.5rem';
+        
+        const reportTitle = document.createElement('div');
+        reportTitle.style.fontWeight = '600';
+        reportTitle.style.marginBottom = '0.75rem';
+        reportTitle.innerHTML = '<i class="fas fa-file-alt"></i> Детальный отчет:';
+        reportSection.appendChild(reportTitle);
+        
+        // Кнопка для скачивания отчета
+        const downloadBtn = document.createElement('button');
+        downloadBtn.innerHTML = '<i class="fas fa-download"></i> Скачать отчет в формате TXT';
+        downloadBtn.style.background = '#f1f5f9';
+        downloadBtn.style.color = '#475569';
+        downloadBtn.style.border = 'none';
+        downloadBtn.style.padding = '0.5rem 1rem';
+        downloadBtn.style.borderRadius = '0.5rem';
+        downloadBtn.style.cursor = 'pointer';
+        downloadBtn.style.marginBottom = '1rem';
+        downloadBtn.onclick = () => {
+            const blob = new Blob([data.report_text], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `damage_report_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+        reportSection.appendChild(downloadBtn);
+        
+        // Показываем текст отчета (сворачиваемый)
+        const pre = document.createElement('pre');
+        pre.textContent = data.report_text;
+        pre.style.background = '#f8fafc';
+        pre.style.padding = '1rem';
+        pre.style.borderRadius = '0.5rem';
+        pre.style.fontSize = '0.8rem';
+        pre.style.fontFamily = 'monospace';
+        pre.style.whiteSpace = 'pre-wrap';
+        pre.style.wordWrap = 'break-word';
+        pre.style.maxHeight = '300px';
+        pre.style.overflow = 'auto';
+        reportSection.appendChild(pre);
+        
+        resultsList.appendChild(reportSection);
+    }
+    
+    resultsCard.style.display = 'block';
+}
+</script>
+
+</body>
+</html>

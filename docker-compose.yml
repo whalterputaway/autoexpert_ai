@@ -1,0 +1,54 @@
+name: ai
+services:
+  db:
+    image: postgres
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    volumes:
+      - dbdata:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d database"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+
+  model:
+    image: model:v2
+    build: ./model
+    networks:
+      - private
+    ports:
+      - "8000:8000"
+
+  web:
+    image: web:v5
+    build: ./web
+    networks:
+      - private
+      - public
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MODEL_URL: http://model:8000/predict
+      POSTGRES_HOST: db
+    env_file:
+      - .env
+
+networks:
+  private:
+    driver: bridge
+  public:
+    driver: bridge
+
+volumes:
+  dbdata:
