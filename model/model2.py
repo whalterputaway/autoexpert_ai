@@ -134,7 +134,8 @@ def draw_detection_results(img, results):
         color = color_map.get(damage_en, (255, 255, 255))
         cv2.rectangle(img_display, (x1, y1), (x2, y2), color, 2)
         
-        text = f"{r['damage_type']} | {r['severity']} | {r['confidence']:.0%}"
+        # Изменено: название bounding box на английском
+        text = f"Damage: {damage_en} | Severity: {r['severity']} | Confidence: {r['confidence']:.0%}"
         text_y = y1 - 5 if y1 - 5 > 20 else y1 + 20
         cv2.putText(img_display, text, (x1, text_y), 
                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2, cv2.LINE_AA)
@@ -144,7 +145,6 @@ def draw_detection_results(img, results):
     img_base64 = base64.b64encode(buffer).decode('utf-8')
     
     return img_base64
-
 
 def process_image(img: np.ndarray) -> tuple:
     """Обрабатывает изображение, возвращает результаты и base64 изображение"""
@@ -220,9 +220,9 @@ def process_image(img: np.ndarray) -> tuple:
 def generate_report_text(results, filename) -> str:
     """Генерирует текст отчета (без сохранения в файл)"""
     report_lines = []
-    report_lines.append("=" * 60)
-    report_lines.append("ОТЧЕТ ОБ ОСМОТРЕ ТРАНСПОРТНОГО СРЕДСТВА")
-    report_lines.append("=" * 60)
+    # report_lines.append("=" * 60)
+    # report_lines.append("ОТЧЕТ ОБ ОСМОТРЕ ТРАНСПОРТНОГО СРЕДСТВА")
+    # report_lines.append("=" * 60)
     report_lines.append("")
     report_lines.append(f"Дата осмотра: {datetime.now().strftime('%d.%m.%Y %H:%M:%S')}")
     report_lines.append(f"Файл изображения: {filename}")
@@ -260,9 +260,9 @@ def generate_report_text(results, filename) -> str:
                 report_lines.append(f"  - {sev}: {count}")
     
     report_lines.append("")
-    report_lines.append("=" * 60)
-    report_lines.append("Отчет сгенерирован автоматически")
-    report_lines.append("=" * 60)
+    # report_lines.append("=" * 60)
+    # report_lines.append("Отчет сгенерирован автоматически")
+    # report_lines.append("=" * 60)
     
     return "\n".join(report_lines)
 

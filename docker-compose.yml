@@ -20,7 +20,7 @@ services:
       start_interval: 1s
 
   model:
-    image: model:v2
+    image: model:v10
     build: ./model
     networks:
       - private
